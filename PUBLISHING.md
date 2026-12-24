@@ -15,8 +15,11 @@
    this project already has them).
 2. Push this folder to it.
 3. Enable the live dashboard: **Settings → Pages → Build and deployment →
-   Source: GitHub Actions**. The included workflow publishes `dashboard/`
-   on every push to `main`.
+   Source: Deploy from a branch → Branch: `main`, folder: `/docs`**.
+   (`docs/` is a published copy of `dashboard/`; keep the two in sync.)
+   The included GitHub Actions workflows in `.github/workflows/` are an
+   alternative, but adding workflow files requires extra permission, so
+   they may need to be created manually in the GitHub web UI.
 4. Add the Pages URL as the repository **Website** (gear icon next to
    "About") and to the README top.
 5. Pin the repository on your GitHub profile.
