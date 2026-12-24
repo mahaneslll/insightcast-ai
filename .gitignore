@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.env
+data/household_power_consumption.txt
+data/household_power_consumption.zip
+results/lstm_model.pt
+results/forecast_chart.png

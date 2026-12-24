@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsightCast AI — Electricity Forecasting Assistant</title>
+<style>
+  :root{--bg:#0b1020;--card:#141b31;--card2:#1a2340;--text:#eef2ff;--muted:#9aa7c7;
+        --amber:#ffb224;--teal:#2dd4bf;--line:#263157;--radius:18px}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#24336b,var(--bg));
+    color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .logo{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(28px,4.5vw,46px);margin:8px 0 6px;line-height:1.08}
+  .sub{color:var(--muted);max-width:680px;line-height:1.55}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+        border-radius:var(--radius);padding:18px}
+  .kpi .label{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .kpi .value{font-size:32px;font-weight:800;margin:6px 0 2px}
+  .kpi .note{color:var(--muted);font-size:13px}
+  .cols{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:start}
+  h2{font-size:17px;margin:0 0 4px}.hint{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}
+  canvas{width:100%;height:300px;display:block}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left} th{color:var(--muted);font-weight:600}
+  tr.best td{color:var(--teal);font-weight:700}
+  .forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+  .day{background:#0e1530;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .day b{display:block;font-size:16px}.day span{color:var(--muted);font-size:11px}
+  .bar{height:52px;display:flex;align-items:flex-end;justify-content:center;margin:8px 0 4px}
+  .bar i{display:block;width:18px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--amber),#ff7a18)}
+  /* chat */
+  .chat{display:flex;flex-direction:column;height:560px}
+  .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.5;font-size:14px;white-space:pre-wrap}
+  .bot{background:#0e1530;border:1px solid var(--line);align-self:flex-start}
+  .me{background:var(--amber);color:#231600;align-self:flex-end;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;
+        padding:6px 11px;cursor:pointer;font-size:12.5px}.chip:hover{border-color:var(--amber)}
+  .row{display:flex;gap:8px} input,select{background:#0e1530;border:1px solid var(--line);color:var(--text);
+        border-radius:12px;padding:11px 12px;font-size:14px;width:100%}
+  button.send{background:var(--amber);border:0;color:#231600;font-weight:800;border-radius:12px;
+        padding:0 18px;cursor:pointer}
+  details{margin-top:12px;color:var(--muted);font-size:13px} summary{cursor:pointer}
+  details .row{margin-top:8px;flex-direction:column}
+  footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.6}
+  a{color:var(--teal)}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}
+    .forecast{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">⚡ InsightCast AI</div>
+      <h1>Forecasting electricity<br>consumption with LSTM</h1>
+      <p class="sub">A 30-day window of household energy data goes into an LSTM network
+      that predicts tomorrow's consumption — benchmarked honestly against simple
+      baselines and explained by an AI assistant.</p>
+    </div>
+    <div class="badge" id="datasetBadge"></div>
+  </header>
+
+  <section class="grid" id="kpis"></section>
+
+  <div class="cols">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <section class="card">
+        <h2>Actual vs LSTM forecast</h2>
+        <p class="hint">Last 90 days of the untouched test period. Amber = actual, teal = LSTM prediction made one day ahead.</p>
+        <canvas id="chart" width="900" height="300"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>Model comparison (test period)</h2>
+        <p class="hint">Lower is better. The LSTM has to beat the simple baselines to earn its complexity — and it does, on every metric.</p>
+        <table id="metricsTable"></table>
+      </section>
+
+      <section class="card">
+        <h2>Next 7 days forecast</h2>
+        <p class="hint">Recursive forecast from the end of the dataset. Uncertainty grows with each step, so treat later days as estimates, not promises.</p>
+        <div class="forecast" id="forecast"></div>
+      </section>
+    </div>
+
+    <section class="card chat">
+      <h2>Ask the assistant</h2>
+      <p class="hint">Answers are grounded in this experiment's real results. Optionally connect your own LLM API key for free-form answers.</p>
+      <div class="msgs" id="msgs"></div>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <input id="q" placeholder="Ask about MAPE, the model, the forecast…">
+        <button class="send" id="send">Ask</button>
+      </div>
+      <details>
+        <summary>Connect an LLM API (optional)</summary>
+        <div class="row">
+          <input id="apiBase" placeholder="API base URL" value="https://api.openai.com/v1">
+          <input id="apiModel" placeholder="Model" value="gpt-4o-mini">
+          <input id="apiKey" type="password" placeholder="API key (stays in your browser)">
+          <span>Your key is kept only in this browser tab's memory and sent directly to the API you choose. Never commit a key to GitHub.</span>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    Data: UCI Individual Household Electric Power Consumption (CC BY 4.0), one household in
+    Sceaux, France. Method: chronological 70/15/15 split, scaling fitted on training data only,
+    30-day input window, early stopping on validation loss. Single-household consumption is
+    inherently noisy, which is why MAPE is higher than for city-level demand.
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const R = window.RESULTS, M = R.metrics, L = M["LSTM"];
+const fmt = (x,d=2)=>Number(x).toFixed(d);
+document.getElementById('datasetBadge').textContent =
+  `${R.dataset.days.toLocaleString()} days · ${R.dataset.start} → ${R.dataset.end}`;
+
+const persistence = M["Persistence (tomorrow = today)"];
+const improvement = (1 - L.mape_percent/persistence.mape_percent)*100;
+const kpis = [
+  ["LSTM MAPE", fmt(L.mape_percent,1)+"%", "mean absolute % error"],
+  ["MAE", fmt(L.mae_kwh)+" kWh", "average daily error"],
+  ["RMSE", fmt(L.rmse_kwh)+" kWh", "penalises large errors"],
+  ["vs persistence", "−"+fmt(improvement,1)+"%", "MAPE improvement over baseline"],
+];
+document.getElementById('kpis').innerHTML = kpis.map(k=>
+  `<div class="card kpi"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><div class="note">${k[2]}</div></div>`).join('');
+
+/* metrics table */
+let rows = `<tr><th>Model</th><th>MAPE %</th><th>MAE kWh</th><th>RMSE kWh</th></tr>`;
+for (const [name,m] of Object.entries(M))
+  rows += `<tr class="${name==='LSTM'?'best':''}"><td>${name}</td><td>${fmt(m.mape_percent,2)}</td><td>${fmt(m.mae_kwh)}</td><td>${fmt(m.rmse_kwh)}</td></tr>`;
+document.getElementById('metricsTable').innerHTML = rows;
+
+/* forecast bars */
+const fc = R.forecast_next_7_days, maxF = Math.max(...fc.map(d=>d.forecast_kwh));
+document.getElementById('forecast').innerHTML = fc.map(d=>{
+  const dt = new Date(d.date+'T00:00:00');
+  return `<div class="day"><span>${dt.toLocaleDateString('en-GB',{weekday:'short'})}<br>${d.date.slice(5)}</span>
+    <div class="bar"><i style="height:${Math.round(d.forecast_kwh/maxF*52)}px"></i></div>
+    <b>${fmt(d.forecast_kwh,1)}</b><span>kWh</span></div>`}).join('');
+
+/* chart */
+(function(){
+  const c = document.getElementById('chart'), ctx = c.getContext('2d');
+  const data = R.recent_actual_vs_lstm, W=c.width, H=c.height, pad=34;
+  const vals = data.flatMap(d=>[d.actual,d.lstm]);
+  const min = Math.min(...vals)*0.9, max = Math.max(...vals)*1.05;
+  const X = i=>pad + i*(W-pad-10)/(data.length-1);
+  const Y = v=>H-26 - (v-min)/(max-min)*(H-52);
+  ctx.strokeStyle='#263157'; ctx.fillStyle='#9aa7c7'; ctx.font='12px system-ui';
+  for(let g=0;g<=4;g++){const v=min+(max-min)*g/4,y=Y(v);
+    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-10,y);ctx.stroke();
+    ctx.fillText(fmt(v,0),4,y+4);}
+  const line=(key,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    data.forEach((d,i)=> i?ctx.lineTo(X(i),Y(d[key])):ctx.moveTo(X(i),Y(d[key])));ctx.stroke();};
+  line('actual','#ffb224'); line('lstm','#2dd4bf');
+  ctx.fillStyle='#9aa7c7';
+  ctx.fillText(data[0].date,pad,H-6);
+  const last=data[data.length-1].date;
+  ctx.fillText(last,W-10-ctx.measureText(last).width,H-6);
+})();
+
+/* assistant */
+const msgs = document.getElementById('msgs');
+function add(text, who){const d=document.createElement('div');
+  d.className='msg '+who; d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;}
+add(`Hi! I explain this experiment. The LSTM reached ${fmt(L.mape_percent,1)}% MAPE on ${R.dataset.test_days} unseen test days, beating every baseline. Ask me anything about it.`,'bot');
+
+function localAnswer(q){
+  q = q.toLowerCase();
+  if(q.includes('mape')) return `MAPE is the Mean Absolute Percentage Error: on average, the forecast is off by ${fmt(L.mape_percent,1)}% of the actual daily consumption. For a single household this is reasonable — one person switching on a heater or going on holiday changes everything, unlike city-level demand which averages out.`;
+  if(q.includes('baseline')||q.includes('compare')||q.includes('better')||q.includes('best'))
+    return `On the test period: LSTM ${fmt(L.mape_percent,1)}% MAPE, 7-day moving average ${fmt(M["7-day moving average"].mape_percent,1)}%, persistence (tomorrow = today) ${fmt(persistence.mape_percent,1)}%, seasonal naive ${fmt(M["Seasonal naive (same day last week)"].mape_percent,1)}%. The LSTM wins on MAPE, MAE and RMSE, so the extra complexity is justified.`;
+  if(q.includes('forecast')||q.includes('next')||q.includes('tomorrow'))
+    return `The next 7 days are forecast between ${fmt(Math.min(...fc.map(d=>d.forecast_kwh)),1)} and ${fmt(Math.max(...fc.map(d=>d.forecast_kwh)),1)} kWh per day, peaking on ${fc.reduce((a,b)=>a.forecast_kwh>b.forecast_kwh?a:b).date}. These come from feeding each prediction back in as input, so uncertainty grows day by day.`;
+  if(q.includes('improve')||q.includes('reduce')||q.includes('lower'))
+    return `Ideas to improve: add weather data (temperature drives heating), holiday calendars, tune the window/hidden size, try GRU or a Transformer, and predict hourly instead of daily. I'd start with temperature — heating/AC is a large share of this home's consumption.`;
+  if(q.includes('data')||q.includes('dataset'))
+    return `The data is the UCI household dataset: ${R.dataset.days.toLocaleString()} days (${R.dataset.start} to ${R.dataset.end}), averaging ${fmt(R.dataset.mean_daily_kwh,1)} kWh/day. Minute readings were aggregated to daily totals, incomplete days dropped, and calendar features (day of week, month, weekend) added.`;
+  if(q.includes('leak')||q.includes('split')||q.includes('honest')||q.includes('valid'))
+    return `The split is chronological (70% train, 15% validation, 15% test) and the scaler was fitted on training data only, so the model never sees the future during training. Early stopping used the validation period; the test period was touched once, for the final numbers.`;
+  return `I can answer from the experiment results: try asking about MAPE, the baselines, the 7-day forecast, the dataset, or how to improve the model. For free-form answers, connect an LLM API key below.`;
+}
+
+async function ask(){
+  const input=document.getElementById('q'), q=input.value.trim();
+  if(!q) return; input.value=''; add(q,'me');
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key){ add(localAnswer(q),'bot'); return; }
+  add('Thinking…','bot'); const thinking=msgs.lastChild;
+  try{
+    const base=document.getElementById('apiBase').value.replace(/\/$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:document.getElementById('apiModel').value,temperature:0.3,
+        messages:[{role:'system',content:'You are the InsightCast AI assistant. Answer using ONLY these experiment results; if a number is missing, say so.\n'+JSON.stringify({dataset:R.dataset,metrics:M,forecast_next_7_days:fc})},
+                  {role:'user',content:q}]})});
+    const data=await res.json();
+    thinking.textContent = data.choices?.[0]?.message?.content || ('API error: '+JSON.stringify(data).slice(0,300));
+  }catch(e){ thinking.textContent='Could not reach the API ('+e.message+'). Local answer instead:\n\n'+localAnswer(q); }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+document.getElementById('send').onclick=ask;
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+const chips=['What is MAPE here?','How does LSTM compare to baselines?','What is the 7-day forecast?','How can we improve it?','Is the evaluation honest?'];
+document.getElementById('chips').innerHTML=chips.map(c=>`<button class="chip">${c}</button>`).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.getElementById('q').value=b.textContent;ask();});
+</script>
+</body>
+</html>
