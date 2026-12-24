@@ -5,6 +5,8 @@ electricity consumption with an **LSTM neural network**, benchmarks it honestly
 against simple baselines, and explains the results through an **AI assistant**
 (dashboard chat panel + optional LLM API integration).
 
+**Live dashboard:** https://mahaneslll.github.io/insightcast-ai/
+
 ![Actual vs forecast](results/forecast_chart.svg)
 
 ## Results (untouched test period, 213 days)

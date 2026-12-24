@@ -1,8 +1,7 @@
 # LinkedIn post draft — InsightCast AI
 
 > Attach: `results/forecast_chart.png` + a screenshot of the dashboard.
-> Add the GitHub repo link once it is published, and pin the post / add it
-> to the Featured section of your profile.
+> Pin the post / add it to the Featured section of your profile.
 
 ---
 
@@ -29,7 +28,8 @@ The most interesting lesson: a single household is *noisy*. One heater or one
 holiday changes everything, so the next step is adding weather and holiday
 features — temperature drives heating demand.
 
-Code and dashboard: [GitHub link]
+Code: https://github.com/mahaneslll/insightcast-ai
+Live dashboard: https://mahaneslll.github.io/insightcast-ai/
 
 #MachineLearning #DeepLearning #LSTM #TimeSeries #DataScience #Python
 #PyTorch #ArtificialIntelligence #EnergyData
