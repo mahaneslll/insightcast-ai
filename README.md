@@ -18,7 +18,7 @@ against simple baselines, and explains the results through an **AI assistant**
 | Persistence (tomorrow = today) | 19.23 | 4.50 | 6.42 |
 | Seasonal naive (same day last week) | 25.93 | 5.57 | 7.30 |
 
-The LSTM improves MAPE by **9.2%** over the persistence baseline. Absolute
+The LSTM improves MAPE by **about 5%** over the strongest baseline (7-day moving average, 18.38%) and by 9.2% over persistence (19.23%). The edge over the 7-day average is modest and could partly reflect the specific 213 test days. Absolute
 error is relatively high because this is a *single household*: one heater, one
 holiday, or one laundry day changes consumption dramatically, unlike
 city-level demand which averages out across thousands of homes.

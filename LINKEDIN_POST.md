@@ -22,7 +22,7 @@ What I did:
 
 Results on 213 unseen test days:
 📉 LSTM: 17.5% MAPE · 3.87 kWh MAE
-📊 Best baseline: 18.4% MAPE — the LSTM improves on persistence by 9.2%
+📊 Best baseline (7-day moving average): 18.4% MAPE — the LSTM improves on it by about 5%, and on persistence (19.2%) by 9.2%
 
 The most interesting lesson: a single household is *noisy*. One heater or one
 holiday changes everything, so the next step is adding weather and holiday
