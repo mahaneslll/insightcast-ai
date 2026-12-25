@@ -182,7 +182,7 @@ function localAnswer(q){
   q = q.toLowerCase();
   if(q.includes('mape')) return `MAPE is the Mean Absolute Percentage Error: on average, the forecast is off by ${fmt(L.mape_percent,1)}% of the actual daily consumption. For a single household this is reasonable — one person switching on a heater or going on holiday changes everything, unlike city-level demand which averages out.`;
   if(q.includes('baseline')||q.includes('compare')||q.includes('better')||q.includes('best'))
-    return `On the test period: LSTM ${fmt(L.mape_percent,1)}% MAPE, 7-day moving average ${fmt(M["7-day moving average"].mape_percent,1)}%, persistence (tomorrow = today) ${fmt(persistence.mape_percent,1)}%, seasonal naive ${fmt(M["Seasonal naive (same day last week)"].mape_percent,1)}%. The LSTM wins on MAPE, MAE and RMSE, so the extra complexity is justified.`;
+    return `On the test period: LSTM ${fmt(L.mape_percent,1)}% MAPE, 7-day moving average ${fmt(M["7-day moving average"].mape_percent,1)}%, persistence (tomorrow = today) ${fmt(persistence.mape_percent,1)}%, seasonal naive ${fmt(M["Seasonal naive (same day last week)"].mape_percent,1)}%. The LSTM wins on MAPE, MAE and RMSE, but the edge over the 7-day average is modest (about 5% on MAPE) and could partly reflect the specific 213 test days.`;
   if(q.includes('forecast')||q.includes('next')||q.includes('tomorrow'))
     return `The next 7 days are forecast between ${fmt(Math.min(...fc.map(d=>d.forecast_kwh)),1)} and ${fmt(Math.max(...fc.map(d=>d.forecast_kwh)),1)} kWh per day, peaking on ${fc.reduce((a,b)=>a.forecast_kwh>b.forecast_kwh?a:b).date}. These come from feeding each prediction back in as input, so uncertainty grows day by day.`;
   if(q.includes('improve')||q.includes('reduce')||q.includes('lower'))
