@@ -79,7 +79,7 @@
 
       <section class="card">
         <h2>Model comparison (test period)</h2>
-        <p class="hint">Lower is better. The LSTM has to beat the simple baselines to earn its complexity — and it does, on every metric.</p>
+        <p class="hint">Lower is better. The LSTM beats every baseline here, but its edge over the 7-day average is modest.</p>
         <table id="metricsTable"></table>
       </section>
 
@@ -127,12 +127,12 @@ document.getElementById('datasetBadge').textContent =
   `${R.dataset.days.toLocaleString()} days · ${R.dataset.start} → ${R.dataset.end}`;
 
 const persistence = M["Persistence (tomorrow = today)"];
-const improvement = (1 - L.mape_percent/persistence.mape_percent)*100;
+const improvement = (1 - L.mape_percent/M["7-day moving average"].mape_percent)*100;
 const kpis = [
   ["LSTM MAPE", fmt(L.mape_percent,1)+"%", "mean absolute % error"],
   ["MAE", fmt(L.mae_kwh)+" kWh", "average daily error"],
   ["RMSE", fmt(L.rmse_kwh)+" kWh", "penalises large errors"],
-  ["vs persistence", "−"+fmt(improvement,1)+"%", "MAPE improvement over baseline"],
+  ["vs 7-day average", "−"+fmt(improvement,1)+"%", "MAPE vs best simple baseline"],
 ];
 document.getElementById('kpis').innerHTML = kpis.map(k=>
   `<div class="card kpi"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><div class="note">${k[2]}</div></div>`).join('');
