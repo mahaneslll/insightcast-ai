@@ -211,6 +211,7 @@ def main() -> None:
     plt.xticks(rotation=30, ha="right")
     plt.tight_layout()
     plt.savefig(RESULTS / "forecast_chart.svg", dpi=200)
+    plt.savefig(RESULTS / "forecast_chart.png", dpi=200)
 
     print(json.dumps(results, indent=2))
     print("Next 7 days:", future)
